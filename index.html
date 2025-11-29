@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TARAXACUM — VIP akce</title>
+<style>
+:root{
+  --bg:#fbfbfc; --accent:#0b72ff; --black:#111; --muted:#666; --card:#fff; --green:#16a34a;
+  --shadow:0 6px 18px rgba(17,17,17,0.08); --radius:14px;
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--black);line-height:1.45;}
+.container{max-width:980px;margin:28px auto;padding:20px}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#ffd54a,#ffb74d);display:flex;align-items:center;justify-content:center;font-weight:700;color:#222;box-shadow:var(--shadow)}
+h1{font-size:20px;margin:0}
+.vip-tag{background:#fff;padding:8px 12px;border-radius:10px;box-shadow:var(--shadow);font-weight:700}
+
+/* Hero */
+.hero{display:flex;gap:28px;background:var(--card);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);align-items:flex-start}
+.left{flex:1}
+.right{width:360px;display:flex;flex-direction:column;gap:12px}
+
+.benefits{margin:0;padding:0;list-style:none}
+.benefits li{margin-bottom:10px;font-weight:600;color:var(--black)}
+.checkmark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid var(--green);border-radius:6px;color:var(--green);font-weight:bold;font-size:14px;margin-left:8px;background:white;box-shadow:0 1px 2px rgba(0,0,0,0.1)}
+.checkmark:hover{background-color:#e6f9eb;box-shadow:0 0 6px rgba(22,163,74,0.4);transform:scale(1.05)}
+
+/* Tags */
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:transparent;border:2px solid var(--accent);color:var(--accent);padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px}
+
+/* Photo */
+.photo-block{margin-top:18px;border-radius:10px;border:2px dashed #e6e6e6;height:280px;display:flex;align-items:center;justify-content:center;background:#fff}
+.photo-block img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+
+/* Product Rows */
+.product-row{margin-top:26px;background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+.product-row h3{margin:0 0 10px 0;font-size:18px}
+.product-row h4{color:var(--green);font-weight:600;font-size:16px;margin:18px 0 8px 0;display:inline-flex;align-items:center}
+.product-row h4::before{content:'✔';margin-right:8px;font-size:14px;color:var(--green)}
+.product-row ul{margin:0 0 12px 18px;color:var(--black)}
+.price{font-size:20px;font-weight:800;color:var(--green)}
+.buy-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qty{width:84px;padding:8px;border-radius:8px;border:1px solid #eee;text-align:center}
+.btn{background:var(--green);color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,0.18)}
+.btn.secondary{background:#fff;color:var(--black);border:1px solid #eee;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid rgba(22,163,74,0.15)}
+.cart{margin-left:auto;background:linear-gradient(90deg,#fff 0%, #f7fff7 100%);padding:10px 14px;border-radius:12px;border:1px solid #efefef;display:flex;align-items:center;gap:8px;font-weight:700}
+
+/* small cart list inside modal */
+.cart-items{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:8px;background:#fafafa;border:1px solid #f0f0f0}
+.qty-controls{display:flex;align-items:center;gap:6px}
+.qty-btn{width:30px;height:30px;border-radius:6px;border:none;background:#f0f0f0;cursor:pointer;font-size:18px}
+.remove-btn{background:transparent;border:none;color:#e45757;cursor:pointer}
+
+/* Footer */
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:14px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:1500;padding:20px}
+.modal{width:100%;max-width:680px;background:#fff;border-radius:12px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.25);transform:translateY(8px);opacity:0;transition:all .18s ease}
+.modal.show{transform:translateY(0);opacity:1}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.modal-title{font-weight:700;font-size:18px}
+.modal-body{max-height:60vh;overflow:auto}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.close-btn{background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--muted)}
+.input{padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;width:100%}
+
+/* responsive */
+@media (max-width:880px){.hero{flex-direction:column}.right{width:100%}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">☘</div>
+        <div>
+          <h1>TARAXACUM</h1>
+          <div style="font-size:13px;color:var(--muted)">Pampelišková pasta & Olej z černého kmínu</div>
+        </div>
+      </div>
+      <div class="vip-tag">VIP AKCE! 100%</div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="left">
+        <ul class="benefits" id="heroTitle">
+          <li>Zhubnout zdravě a zároveň zachovat svalovou hmotu <span class="checkmark">✓</span></li>
+          <li>Snižte si tuk v játrech — podpora metabolismu <span class="checkmark">✓</span></li>
+          <li>Snížená hladina homocysteinu — ochrana srdce <span class="checkmark">✓</span></li>
+        </ul>
+
+        <div class="tags">
+          <div class="tag">#PampeliškováPasta</div>
+          <div class="tag">#OlejZČernéhoKmínu</div>
+        </div>
+
+        <div class="photo-block" id="photoBlock">
+          <img id="mainImage" src="images/Product.png" alt="Foto produktu">
+        </div>
+
+        <div class="set-info" style="margin-top:16px;background:#fff;padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(17,17,17,0.08);font-size:15px;">
+          <strong>SADA 3×680g Pasta + 1×250ml Olej</strong><br>
+          Maximální objednávka: <strong>3 sady</strong><br>
+          <span style="color:var(--green); font-weight:700; font-size:20px;">Cena: 2999 Kč / sada</span>
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="product-row">
+          <h3>Pampelišková pasta a Olej z černého kmínu</h3>
+          <div class="desc">Přírodní produkt pro podporu metabolismu a jaterní detoxikace.</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="price" id="priceMain">2999 Kč</div>
+            <div class="cart" id="cartSummary">🛒 <span id="cartCount">0</span> položek — <strong id="cartTotal">0 Kč</strong></div>
+          </div>
+
+          <div style="margin-top:12px" class="buy-controls">
+            <input type="number" min="1" value="1" id="qtyMain" class="qty" />
+            <button class="btn" id="addMain">Vložit do košíku</button>
+            <button class="btn secondary" id="viewCart">Zobrazit košík</button>
+          </div>
+
+          <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+            Email: <strong>Aspren.sro@email.cz</strong>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Pampelišková pasta info -->
+    <section class="product-row">
+      <h3>Pampelišková pasta</h3>
+      <h4>Vlastnosti:</h4>
+      <ul>
+        <li>Pomáhá s regionálním hubnutím</li>
+        <li>Zaměřuje se na zdravé hubnutí a zároveň zachovává svalovou hmotu</li>
+        <li>Snižuje tuk v játrech díky rostlinám, které obsahuje</li>
+        <li>Pomáhá snižovat chuť k jídlu tím, že navozuje pocit sytosti</li>
+        <li>Je to vynikající kombinace rostlin pro udržení kondice a ochranu imunitního systému</li>
+      </ul>
+
+      <h4>Upozornění:</h4>
+      <ul>
+        <li>Vyrobeno ze 100% přírodních rostlin</li>
+        <li>Není to lék - jedná se o doplněk stravy!</li>
+      </ul>
+
+      <h4>Jak používat:</h4>
+      <ul>
+        <li>Užívejte 1 odměrka pasty ráno nalačno s vymačkaním půlky citronu</li>
+      </ul>
+    </section>
+
+    <!-- Olej info -->
+    <section class="product-row">
+      <h3>Olej z černého kmínu</h3>
+      <h4>Vlastnosti:</h4>
+      <ul>
+        <li>Přírodní antioxidant a protizánětlivý prostředek</li>
+        <li>Podporuje růst vlasů a minimalizuje jejich vypadávání</li>
+        <li>Může napomáhat hubnutí a detoxikaci organismu</li>
+        <li>Přispívá ke snížení hladiny homocysteinu (ochrana srdce)</li>
+        <li>Ulevuje při kašli, nachlazení a čistí průdušky</li>
+        <li>Podporuje klouby a zmírňuje bolesti při revmatismu</li>
+        <li>Pomáhá při zácpě a hemoroidech</li>
+        <li>Působí příznivě na psychiku – nervy, stres, deprese, nespavost</li>
+      </ul>
+
+      <h4>Upozornění:</h4>
+      <ul>
+        <li>Vyrobeno ze 100 % přírodních semen černého kmínu</li>
+        <li>Neobsahuje žádné přísady</li>
+        <li>Není to lék – jedná se o doplněk stravy!</li>
+      </ul>
+
+      <h4>Jak používat:</h4>
+      <ul>
+        <li>Užívejte 1 čajovou lžičku půl hodiny před ranním jídlem</li>
+      </ul>
+    </section>
+
+    <footer>
+      © 2025 TARAXACUM — Všechna práva vyhrazena · Podmínky prodeje · Ochrana osobních údajů
+    </footer>
+  </div>
+
+  <!-- Модалка "Přidáno do košíku" -->
+  <div id="addedModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="document" aria-labelledby="addedTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="addedTitle">Přidáno do košíku</div>
+        <button class="close-btn" id="addedClose" aria-label="Zavřít">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="addedProductName">SADA 3×680g Pasta + 1×250ml Olej</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn secondary" id="backShop">&lt; Zpět do obchodu</button>
+        <button class="btn" id="goCart">Nákupní košík &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка "Nákupní košík" -->
+  <div id="cartModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="document" aria-labelledby="cartTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="cartTitle">Nákupní košík</div>
+        <button class="close-btn" id="cartClose" aria-label="Zavřít">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <strong>Položky:</strong>
+          <div id="cartItemsList" class="cart-items">
+            <!-- JS вставит строки корзины сюда -->
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <p>Celkem za zboží: <strong id="cartTotalText">0 Kč</strong></p>
+          <p>Cena bez DPH: <strong id="cartNetText">0 Kč</strong></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="proceedForm">Pokračovat &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: objednávkový formulář -->
+  <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="orderModal" role="document" aria-labelledby="orderTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="orderTitle">Objednávkový formulář</div>
+        <button class="close-btn" id="modalClose" aria-label="Zavřít">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="orderForm" style="display:flex;flex-direction:column;gap:10px">
+          <input class="input" id="fieldName" type="text" placeholder="Jméno a příjmení" required>
+          <input class="input" id="fieldAddress" type="text" placeholder="Adresa" required>
+          <input class="input" id="fieldCity" type="text" placeholder="Město" required>
+          <input class="input" id="fieldZip" type="text" placeholder="PSČ" required>
+          <input class="input" id="fieldCountry" type="text" placeholder="Stát" required>
+          <input class="input" id="fieldPhone" type="tel" placeholder="Telefon" required>
+          <textarea class="input" id="fieldNote" placeholder="Poznámka (volitelné)" rows="3"></textarea>
+
+          <div style="font-size:14px;color:var(--muted)">
+            Objednávka: <strong id="orderSummaryText">—</strong>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn secondary" id="modalCancel">Zpět</button>
+            <button type="submit" class="btn">Odeslat objednávku</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ========== ЛОГИКА КОРЗИНЫ И МОДАЛОК ========== */
+const SET_PRICE = 2999;
+const MAX_SETS = 3;
+const DPH_RATE = 0.136; // 13,6%
+
+const cart = {
+  items: [],
+  add(item) {
+    const found = this.items.find(i => i.sku === item.sku);
+    if (found) {
+      found.qty += item.qty;
+      if (found.qty > MAX_SETS) {
+        found.qty = MAX_SETS;
+        alert('Maximální objednávka je ' + MAX_SETS + ' sady.');
+      }
+    } else {
+      if (item.qty > MAX_SETS) item.qty = MAX_SETS;
+      this.items.push({...item});
+    }
+    this.save();
+    this.render();
+  },
+  changeQty(sku, qty) {
+    const found = this.items.find(i => i.sku === sku);
+    if (!found) return;
+    found.qty = Math.max(0, qty);
+    if (found.qty === 0) {
+      this.items = this.items.filter(i => i.sku !== sku);
+    }
+    this.save();
+    this.render();
+  },
+  remove(sku) {
+    this.items = this.items.filter(i => i.sku !== sku);
+    this.save();
+    this.render();
+  },
+  clear() {
+    this.items = [];
+    this.save();
+    this.render();
+  },
+  getTotal() {
+    return this.items.reduce((s,i)=>s+i.qty*i.price,0);
+  },
+  getCount() {
+    return this.items.reduce((s,i)=>s+i.qty,0);
+  },
+  save() { localStorage.setItem('tarax_cart', JSON.stringify(this.items)); },
+  load() { const d = localStorage.getItem('tarax_cart'); this.items = d ? JSON.parse(d) : []; this.render(); },
+  render() {
+    // mini summary in header/card
+    document.getElementById('cartCount').textContent = this.getCount();
+    document.getElementById('cartTotal').textContent = formatCZK(this.getTotal());
+
+    // cart modal list
+    const list = document.getElementById('cartItemsList');
+    list.innerHTML = '';
+    if (this.items.length === 0) {
+      const empty = document.createElement('div');
+      empty.textContent = 'Košík je prázdný.';
+      list.appendChild(empty);
+    } else {
+      this.items.forEach(item=>{
+        const row = document.createElement('div');
+        row.className = 'cart-row';
+        row.innerHTML = `
+          <div style="flex:1;">
+            <strong>${escapeHtml(item.name)}</strong>
+            <div style="font-size:13px;color:var(--muted)">${formatCZK(item.price)} / sada</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="qty-controls">
+              <button class="qty-btn" data-action="dec" data-sku="${item.sku}">−</button>
+              <span style="min-width:28px;display:inline-block;text-align:center">${item.qty}</span>
+              <button class="qty-btn" data-action="inc" data-sku="${item.sku}">+</button>
+            </div>
+            <div style="width:90px;text-align:right">${formatCZK(item.qty * item.price)}</div>
+            <button class="remove-btn" data-remove="${item.sku}" title="Odstranit">✕</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // totals
+    document.getElementById('cartTotalText').textContent = formatCZK(this.getTotal());
+    const net = Math.round(cart.getTotal() / (1 + DPH_RATE));
+    document.getElementById('cartNetText').textContent = formatCZK(net);
+
+    // order summary in form
+    const summaryEl = document.getElementById('orderSummaryText');
+    summaryEl.textContent = this.items.length ? this.items.map(i=>`${i.qty}× ${i.name} — ${formatCZK(i.qty*i.price)}`).join(', ') : 'Košík je prázdný';
+  }
+};
+
+function formatCZK(n){ return Number(n || 0).toLocaleString('cs-CZ') + ' Kč'; }
+function escapeHtml(str){ return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[ch])); }
+
+/* init */
+cart.load();
+
+/* modal helpers */
+function showModal(container) {
+  container.style.display = 'flex';
+  const modal = container.querySelector('.modal');
+  setTimeout(()=> modal.classList.add('show'),10);
+}
+function hideModal(container) {
+  const modal = container.querySelector('.modal');
+  modal.classList.remove('show');
+  setTimeout(()=> container.style.display='none',200);
+}
+
+/* elements */
+const addedModal = document.getElementById('addedModal');
+const cartModal = document.getElementById('cartModal');
+const overlay = document.getElementById('modalOverlay');
+const orderModal = document.getElementById('orderModal');
+
+const btnAddMain = document.getElementById('addMain');
+const btnViewCart = document.getElementById('viewCart');
+const btnAddedClose = document.getElementById('addedClose');
+const btnBackShop = document.getElementById('backShop');
+const btnGoCart = document.getElementById('goCart');
+const btnCartClose = document.getElementById('cartClose');
+const btnProceedForm = document.getElementById('proceedForm');
+const btnModalClose = document.getElementById('modalClose');
+const btnModalCancel = document.getElementById('modalCancel');
+
+btnAddMain.addEventListener('click', ()=> {
+  const qty = Math.max(1, parseInt(document.getElementById('qtyMain').value || 1));
+  cart.add({ sku:'set', name:'SADA 3×680g Pasta + 1×250ml Olej', qty, price:SET_PRICE });
+
+  // show added modal and update text
+  document.getElementById('addedProductName').textContent = `${qty} × SADA 3×680g Pasta + 1×250ml Olej`;
+  showModal(addedModal);
+});
+
+/* added modal controls */
+btnAddedClose.addEventListener('click', ()=> hideModal(addedModal));
+btnBackShop.addEventListener('click', ()=> hideModal(addedModal));
+addedModal.addEventListener('click', e=> { if (e.target === addedModal) hideModal(addedModal); });
+
+btnGoCart.addEventListener('click', ()=> {
+  hideModal(addedModal);
+  // cart.render(); // already rendered by add
+  showModal(cartModal);
+});
+
+/* cart modal controls */
+btnCartClose.addEventListener('click', ()=> hideModal(cartModal));
+cartModal.addEventListener('click', e=> { if (e.target === cartModal) hideModal(cartModal); });
+
+/* view cart (header button) */
+btnViewCart.addEventListener('click', ()=> {
+  if (cart.items.length === 0) {
+    alert('Košík je prázdný.');
+    return;
+  }
+  showModal(cartModal);
+});
+
+/* proceed to order form */
+btnProceedForm.addEventListener('click', ()=> {
+  hideModal(cartModal);
+  showModal(overlay);
+});
+
+/* order modal controls */
+btnModalClose.addEventListener('click', ()=> hideModal(overlay));
+btnModalCancel.addEventListener('click', ()=> hideModal(overlay));
+overlay.addEventListener('click', e=> { if (e.target === overlay) hideModal(overlay); });
+
+/* cart items quantity handling (delegation) */
+document.getElementById('cartItemsList').addEventListener('click', (e)=>{
+  const incBtn = e.target.closest('button[data-action="inc"]');
+  const decBtn = e.target.closest('button[data-action="dec"]');
+  const removeBtn = e.target.closest('button[data-remove]');
+
+  if (incBtn) {
+    const sku = incBtn.dataset.sku;
+    const item = cart.items.find(i=>i.sku===sku);
+    if (item) cart.changeQty(sku, item.qty + 1);
+  } else if (decBtn) {
+    const sku = decBtn.dataset.sku;
+    const item = cart.items.find(i=>i.sku===sku);
+    if (item) cart.changeQty(sku, item.qty - 1);
+  } else if (removeBtn) {
+    const sku = removeBtn.dataset.remove;
+    if (confirm('Opravdu odstranit položku?')) cart.remove(sku);
+  }
+});
+
+/* order form submit -> build mailto */
+document.getElementById('orderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (cart.items.length === 0) {
+    alert('Košík je prázdný — není co poslat.');
+    hideModal(overlay);
+    return;
+  }
+
+  const name = document.getElementById('fieldName').value.trim();
+  const address = document.getElementById('fieldAddress').value.trim();
+  const city = document.getElementById('fieldCity').value.trim();
+  const zip = document.getElementById('fieldZip').value.trim();
+  const country = document.getElementById('fieldCountry').value.trim();
+  const phone = document.getElementById('fieldPhone').value.trim();
+  const note = document.getElementById('fieldNote').value.trim();
+
+  const itemsText = cart.items.map(i => `${i.qty}× ${i.name} — ${i.qty * i.price} Kč`).join('\n');
+  const total = cart.getTotal();
+
+  const to = 'Aspren.sro@email.cz';
+  const subject = encodeURIComponent('Nová objednávka — TARAXACUM');
+  const body = encodeURIComponent(
+`Objednávka z webu TARAXACUM
+
+Zákazník:
+Jméno: ${name}
+Adresa: ${address}
+Město: ${city}
+PSČ: ${zip}
+Stát: ${country}
+Telefon: ${phone}
+
+Položky:
+${itemsText}
+
+Celkem: ${total} Kč
+
+Poznámka:
+${note || '-'}
+
+---`
+  );
+
+  // open mail client
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+
+  // cleanup after small delay (let mail client open)
+  setTimeout(()=> {
+    cart.clear();
+    hideModal(overlay);
+    alert('Objednávka byla připravena v poštovním klientu. Košík byl vyčištěn.');
+  }, 700);
+});
+
+/* keyboard 'Esc' to close modals */
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'Escape') {
+    // hide whichever open modal
+    [addedModal, cartModal, overlay].forEach(mod => {
+      if (mod.style.display === 'flex') hideModal(mod);
+    });
+  }
+});
+
+/* placeholder image click to change */
+document.getElementById('photoBlock').addEventListener('click', ()=>{
+  const url = prompt('Vlož URL obrázku produktu (nebo zadej název souboru images/...)');
+  if (url) document.getElementById('mainImage').src = url;
+});
+</script>
+</body>
+</html>

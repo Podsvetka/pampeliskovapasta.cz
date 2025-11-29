@@ -1,0 +1,37 @@
+/* Основной стиль заголовков фич */
+.product-row h4 {
+  color: #16a34a;           /* зелёный акцент */
+  font-weight: 600;          /* чуть жирнее */
+  font-size: 18px;           /* оптимальный размер */
+  margin-top: 20px;
+  margin-bottom: 10px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: default;           /* если не кликабельный */
+  transition: all 0.2s ease;
+}
+
+/* Иконка слева перед заголовком */
+.product-row h4::before {
+  content: '✔';              /* галочка */
+  color: #16a34a;
+  margin-right: 8px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+
+
+/* Hover-эффект для интерактивности */
+.product-row h4:hover {
+  color: #059669;
+  transform: translateX(4px);
+}
+
+.input{
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:15px;
+}
